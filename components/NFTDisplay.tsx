@@ -1,11 +1,4 @@
-'use client'
-
-import { useCurrentSupply, useMaxSupply } from '../hooks/useNFTContract'
-
 export function NFTDisplay() {
-  const { currentSupply, isLoading: currentLoading } = useCurrentSupply()
-  const { maxSupply, isLoading: maxLoading } = useMaxSupply()
-
   return (
     <div className="flex flex-col items-center space-y-6">
       {/* NFT预览图 */}
@@ -17,11 +10,7 @@ export function NFTDisplay() {
       <div className="text-center">
         <div className="text-sm text-gray-600 mb-1">Current Supply</div>
         <div className="text-2xl font-bold text-gray-900">
-          {currentLoading || maxLoading ? (
-            <span className="animate-pulse">Loading...</span>
-          ) : (
-            `${currentSupply} / ${maxSupply}`
-          )}
+          0 / 100
         </div>
       </div>
     </div>
