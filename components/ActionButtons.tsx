@@ -1,12 +1,12 @@
 'use client'
 
-import { useAccount, useChainId, useSwitchChain } from 'wagmi'
+import { useAccount, useSwitchChain } from 'wagmi'
 import { sepolia } from 'viem/chains'
 import { useMint, useNFTBalance, useCurrentSupply } from '../hooks/useNFTContract'
 import { useState, useEffect } from 'react'
 
 export function ActionButtons() {
-  const { address, isConnected, chainId } = useAccount()
+  const { isConnected, chainId } = useAccount()
   const { switchChain } = useSwitchChain()
   const { mint, hash, isPending, isConfirming, isConfirmed, error } = useMint()
   const { balance, refetch: refetchBalance } = useNFTBalance()
