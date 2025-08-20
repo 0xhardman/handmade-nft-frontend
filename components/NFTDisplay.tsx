@@ -1,6 +1,7 @@
 'use client'
 
 import { useCurrentSupply, useMaxSupply } from '../hooks/useNFTContract'
+import Image from 'next/image'
 
 export function NFTDisplay() {
   const { currentSupply, isLoading: currentLoading } = useCurrentSupply()
@@ -9,8 +10,14 @@ export function NFTDisplay() {
   return (
     <div className="flex flex-col items-center space-y-6">
       {/* NFT预览图 */}
-      <div className="w-80 h-80 border-2 border-gray-300 rounded-xl flex items-center justify-center bg-gray-50">
-        <div className="text-gray-400 text-lg">NFT Preview</div>
+      <div className="w-80 h-80 border-2 border-gray-300 rounded-xl overflow-hidden bg-gray-50">
+        <Image
+          src="/avatar.png"
+          alt="NFT Preview"
+          width={320}
+          height={320}
+          className="w-full h-full object-cover"
+        />
       </div>
       
       {/* 供应量信息 */}
