@@ -2,15 +2,24 @@
 
 import { useAccount, useChainId, useSwitchChain } from 'wagmi'
 import { sepolia } from 'viem/chains'
-import { useMint, useNFTBalance } from '../hooks/useNFTContract'
-import { useState } from 'react'
+import { useMint, useNFTBalance, useCurrentSupply } from '../hooks/useNFTContract'
+import { useState, useEffect } from 'react'
 
 export function ActionButtons() {
   const { address, isConnected, chainId } = useAccount()
   const { switchChain } = useSwitchChain()
-  const { mint, isPending, isSuccess } = useMint()
+  const { mint, hash, isPending, isConfirming, isConfirmed, error } = useMint()
   const { balance, refetch: refetchBalance } = useNFTBalance()
+  const { refetch: refetchSupply } = useCurrentSupply()
   const [showBalance, setShowBalance] = useState(false)
+  
+  // 当交易确认后，刷新余额和供应量数据
+  useEffect(() => {
+    if (isConfirmed) {
+      refetchBalance()
+      refetchSupply()
+    }
+  }, [isConfirmed, refetchBalance, refetchSupply])
 
   const isOnSepolia = chainId === sepolia.id
 
@@ -65,10 +74,14 @@ export function ActionButtons() {
 
         <button
           onClick={handleMint}
-          disabled={isPending || !isConnected || !isOnSepolia}
+          disabled={isPending || isConfirming || !isConnected || !isOnSepolia}
           className="px-8 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
         >
-          {isPending ? 'Minting...' : 'Mint'}
+          {isPending 
+            ? 'Confirm in wallet...' 
+            : isConfirming 
+            ? 'Confirming...' 
+            : 'Mint'}
         </button>
 
         <button
@@ -80,9 +93,51 @@ export function ActionButtons() {
       </div>
 
       {/* 状态显示 */}
-      {isSuccess && (
+      {isPending && (
+        <div className="text-blue-600 font-medium">
+          🔄 Please confirm the transaction in your wallet...
+        </div>
+      )}
+      
+      {isConfirming && (
+        <div className="text-yellow-600 font-medium">
+          ⏳ Waiting for transaction confirmation...
+          {hash && (
+            <div className="text-xs mt-1">
+              <a
+                href={`https://sepolia.etherscan.io/tx/${hash}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-yellow-700"
+              >
+                View on Etherscan
+              </a>
+            </div>
+          )}
+        </div>
+      )}
+      
+      {isConfirmed && (
         <div className="text-green-600 font-medium">
           ✅ NFT minted successfully!
+          {hash && (
+            <div className="text-xs mt-1">
+              <a
+                href={`https://sepolia.etherscan.io/tx/${hash}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-green-700"
+              >
+                View on Etherscan
+              </a>
+            </div>
+          )}
+        </div>
+      )}
+      
+      {error && (
+        <div className="text-red-600 font-medium">
+          ❌ Transaction failed: {error.message}
         </div>
       )}
 

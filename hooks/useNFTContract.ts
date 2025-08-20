@@ -1,11 +1,15 @@
 'use client'
 
-import { useWriteContract, useReadContract, useAccount } from 'wagmi'
+import { useWriteContract, useReadContract, useAccount, useWaitForTransactionReceipt } from 'wagmi'
 import { NFT_CONTRACT_ADDRESS, NFT_CONTRACT_ABI } from '../config/contract'
 import { useEffect, useState } from 'react'
 
 export function useMint() {
-  const { writeContract, isPending, isSuccess, error } = useWriteContract()
+  const { writeContract, data: hash, isPending, isSuccess, error } = useWriteContract()
+  
+  const { isLoading: isConfirming, isSuccess: isConfirmed } = useWaitForTransactionReceipt({
+    hash,
+  })
 
   const mint = async () => {
     writeContract({
@@ -17,8 +21,11 @@ export function useMint() {
 
   return {
     mint,
+    hash,
     isPending,
+    isConfirming,
     isSuccess,
+    isConfirmed,
     error,
   }
 }
